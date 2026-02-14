@@ -1,258 +1,140 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* ============================================
    AeroScopeHQ - Neomorphic Florida Theme
-   Tailwind CSS v4 Configuration
+   Tailwind CSS v3 Configuration
    ============================================ */
 
-@theme {
-  /* ===== Florida Color Palette ===== */
-  --color-ocean: #0077be;
-  --color-ocean-light: #33a1d8;
-  --color-ocean-dark: #005a94;
-  
-  --color-sunset: #ff4e50;
-  --color-sunset-light: #ff7b7d;
-  --color-sunset-dark: #cc3e40;
-  
-  --color-palm: #228b22;
-  --color-palm-light: #4ea84e;
-  --color-palm-dark: #1a6b1a;
-  
-  /* ===== Neomorphic Base Colors ===== */
-  --color-background: #121212;
-  --color-foreground: #e0e0e0;
-  --color-surface: #1a1a1a;
-  --color-surface-elevated: #242424;
-  
-  /* ===== Semantic Colors ===== */
-  --color-primary: var(--color-ocean);
-  --color-primary-foreground: #ffffff;
-  
-  --color-secondary: var(--color-palm);
-  --color-secondary-foreground: #ffffff;
-  
-  --color-accent: var(--color-sunset);
-  --color-accent-foreground: #ffffff;
-  
-  --color-muted: #2a2a2a;
-  --color-muted-foreground: #9ca3af;
-  
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
-  
-  --color-border: #333333;
-  --color-input: #1a1a1a;
-  --color-ring: var(--color-ocean);
-  
-  /* ===== Neomorphic Shadows ===== */
-  --shadow-neomorph-out: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
-  --shadow-neomorph-in: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
-  --shadow-neomorph-hover: 12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d;
-  
-  /* ===== Glassmorphism ===== */
-  --glass-background: rgba(26, 26, 26, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  
-  /* ===== Border Radius ===== */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
-  
-  /* ===== Typography ===== */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-  --font-display: 'Inter Display', 'Inter', sans-serif;
-  
-  /* ===== Animations ===== */
-  --animate-fade-in: fade-in 0.3s ease-out;
-  --animate-slide-up: slide-up 0.4s ease-out;
-  --animate-scale-in: scale-in 0.2s ease-out;
-  --animate-glow: glow 2s ease-in-out infinite;
-  
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  
-  @keyframes slide-up {
-    from { 
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to { 
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  @keyframes scale-in {
-    from { 
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to { 
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  
-  @keyframes glow {
-    0%, 100% { 
-      box-shadow: 0 0 20px rgba(0, 119, 190, 0.3);
-    }
-    50% { 
-      box-shadow: 0 0 40px rgba(0, 119, 190, 0.6);
-    }
-  }
-}
-
-/* ===== Base Styles ===== */
 @layer base {
   * {
     @apply border-border;
   }
-  
+
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Inter Display', 'Inter', sans-serif;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  
-  code, pre {
-    font-family: var(--font-mono);
+
+  code,
+  pre {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
   }
 }
 
 /* ===== Neomorphic Component Utilities ===== */
 @layer components {
+
   /* Neomorphic Card */
   .neo-card {
-    background: var(--color-background);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-neomorph-out);
-    padding: 2rem;
-    transition: all 0.3s ease;
+    @apply bg-background rounded-neo-2xl p-8 transition-all duration-300;
+    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
   }
-  
+
   .neo-card:hover {
-    box-shadow: var(--shadow-neomorph-hover);
+    box-shadow: 12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d;
   }
-  
+
   /* Neomorphic Button */
   .neo-button {
-    background: var(--color-background);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-neomorph-out);
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    cursor: pointer;
+    @apply bg-background rounded-neo-lg px-6 py-3 font-semibold transition-all duration-200 cursor-pointer;
+    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
   }
-  
+
   .neo-button:hover {
-    box-shadow: var(--shadow-neomorph-hover);
+    box-shadow: 12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d;
     transform: translateY(-2px);
   }
-  
+
   .neo-button:active {
-    box-shadow: var(--shadow-neomorph-in);
+    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
     transform: translateY(0);
   }
-  
+
   /* Neomorphic Input */
   .neo-input {
-    background: var(--color-input);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-neomorph-in);
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    color: var(--color-foreground);
-    transition: all 0.2s ease;
+    @apply bg-input rounded-neo-md px-4 py-3 border border-border text-foreground transition-all duration-200;
+    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
   }
-  
+
   .neo-input:focus {
-    outline: none;
-    border-color: var(--color-ocean);
-    box-shadow: var(--shadow-neomorph-in), 0 0 0 3px rgba(0, 119, 190, 0.1);
+    @apply outline-none border-ocean;
+    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d, 0 0 0 3px rgba(0, 119, 190, 0.1);
   }
-  
+
   /* Glass Card */
   .glass-card {
-    background: var(--glass-background);
+    @apply rounded-neo-xl p-6 border;
+    background: rgba(26, 26, 26, 0.7);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-xl);
-    padding: 1.5rem;
+    border-color: rgba(255, 255, 255, 0.1);
   }
-  
+
   /* Glow Effect */
   .glow-ocean {
-    animation: var(--animate-glow);
+    animation: glow 2s ease-in-out infinite;
   }
-  
+
   /* HUD Panel (Command Center Style) */
   .hud-panel {
+    @apply rounded-neo-lg p-6;
     background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(18, 18, 18, 0.95) 100%);
     border: 1px solid rgba(0, 119, 190, 0.3);
-    border-radius: var(--radius-lg);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(0, 119, 190, 0.1),
       inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    padding: 1.5rem;
   }
-  
+
   /* Damage Score Gauge */
   .damage-gauge {
-    position: relative;
+    @apply relative flex items-center justify-center bg-background rounded-full;
     width: 200px;
     height: 200px;
-    border-radius: 50%;
-    background: var(--color-background);
-    box-shadow: var(--shadow-neomorph-out);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
   }
-  
+
   .damage-gauge::before {
     content: '';
-    position: absolute;
+    @apply absolute rounded-full;
     inset: 10px;
-    border-radius: 50%;
-    box-shadow: var(--shadow-neomorph-in);
+    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
   }
 }
 
 /* ===== Utility Classes ===== */
 @layer utilities {
   .text-gradient-ocean {
-    background: linear-gradient(135deg, var(--color-ocean) 0%, var(--color-ocean-light) 100%);
+    background: linear-gradient(135deg, #0077be 0%, #33a1d8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  
+
   .text-gradient-sunset {
-    background: linear-gradient(135deg, var(--color-sunset) 0%, var(--color-sunset-light) 100%);
+    background: linear-gradient(135deg, #ff4e50 0%, #ff7b7d 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
