@@ -12,9 +12,6 @@ const nextConfig = {
             },
         ],
     },
-    experimental: {
-        ppr: true, // Partial Prerendering for Performance-First UI
-    },
 };
 
 export default nextConfig;

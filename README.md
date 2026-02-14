@@ -68,7 +68,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the neomorphic Florida theme in action.
+Open [http://localhost:3001](http://localhost:3001) to see the neomorphic Florida theme in action.
+
+> **Note**: AeroScopeHQ runs on port **3001** to avoid conflicts with other projects (Ask Janai uses 3000).
 
 ---
 
