@@ -1,0 +1,20 @@
+{
+  "project_name": "AeroScopeHQ",
+  "orchestration": {
+    "agents": [
+      { "role": "Lead Architect", "skills": ["brainstorming", "agentation"] },
+      { "role": "UI/UX Pro", "skills": ["ui-ux-pro-max", "tailwind-design-system", "performance-optimization"] },
+      { "role": "Technical Writer", "skills": ["writing-clearly-concisely", "writing-skills"] }
+    ]
+  },
+  "compliance_targets": {
+    "primary": "FBC 8th Edition (2023/2026)",
+    "standards": ["ASCE 7-22", "IBC 2024"]
+  },
+  "stack": {
+    "frontend": "Next.js 15 (App Router)",
+    "styling": "Tailwind CSS v4 (Neomorphic)",
+    "3d": "Three.js / React-Three-Fiber",
+    "apis": ["Google Solar", "OneClick Code", "Supabase"]
+  }
+}
