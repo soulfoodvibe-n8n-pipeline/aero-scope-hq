@@ -4,16 +4,23 @@
 
 /* ============================================
    AeroScopeHQ - Neomorphic Florida Theme
-   Tailwind CSS v3 Configuration
    ============================================ */
 
 @layer base {
+  :root {
+    --color-ocean: #0077be;
+    --color-ocean-light: #33a1d8;
+    --color-sunset: #ff4e50;
+    --color-palm: #228b22;
+  }
+
   * {
-    @apply border-border;
+    border-color: #333333;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    background-color: #121212;
+    color: #e0e0e0;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
@@ -23,99 +30,43 @@
   h4,
   h5,
   h6 {
-    font-family: 'Inter Display', 'Inter', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-
-  code,
-  pre {
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
-  }
 }
 
-/* ===== Neomorphic Component Utilities ===== */
 @layer components {
 
-  /* Neomorphic Card */
+  /* Neomorphic Card - Explicit Styles */
   .neo-card {
-    @apply bg-background rounded-neo-2xl p-8 transition-all duration-300;
-    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
+    background-color: #1a1a1a;
+    border-radius: 2rem;
+    padding: 2rem;
+    box-shadow:
+      8px 8px 16px rgba(11, 11, 11, 0.8),
+      -8px -8px 16px rgba(29, 29, 29, 0.4);
+    transition: all 0.3s ease;
   }
 
   .neo-card:hover {
-    box-shadow: 12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d;
-  }
-
-  /* Neomorphic Button */
-  .neo-button {
-    @apply bg-background rounded-neo-lg px-6 py-3 font-semibold transition-all duration-200 cursor-pointer;
-    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
-  }
-
-  .neo-button:hover {
-    box-shadow: 12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d;
+    box-shadow:
+      12px 12px 24px rgba(11, 11, 11, 0.9),
+      -12px -12px 24px rgba(29, 29, 29, 0.5);
     transform: translateY(-2px);
-  }
-
-  .neo-button:active {
-    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
-    transform: translateY(0);
-  }
-
-  /* Neomorphic Input */
-  .neo-input {
-    @apply bg-input rounded-neo-md px-4 py-3 border border-border text-foreground transition-all duration-200;
-    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
-  }
-
-  .neo-input:focus {
-    @apply outline-none border-ocean;
-    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d, 0 0 0 3px rgba(0, 119, 190, 0.1);
   }
 
   /* Glass Card */
   .glass-card {
-    @apply rounded-neo-xl p-6 border;
     background: rgba(26, 26, 26, 0.7);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
   }
 
-  /* Glow Effect */
-  .glow-ocean {
-    animation: glow 2s ease-in-out infinite;
-  }
-
-  /* HUD Panel (Command Center Style) */
-  .hud-panel {
-    @apply rounded-neo-lg p-6;
-    background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(18, 18, 18, 0.95) 100%);
-    border: 1px solid rgba(0, 119, 190, 0.3);
-    box-shadow:
-      0 0 20px rgba(0, 119, 190, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  /* Damage Score Gauge */
-  .damage-gauge {
-    @apply relative flex items-center justify-center bg-background rounded-full;
-    width: 200px;
-    height: 200px;
-    box-shadow: 8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d;
-  }
-
-  .damage-gauge::before {
-    content: '';
-    @apply absolute rounded-full;
-    inset: 10px;
-    box-shadow: inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d;
-  }
-}
-
-/* ===== Utility Classes ===== */
-@layer utilities {
+  /* Ocean Gradient Text */
   .text-gradient-ocean {
     background: linear-gradient(135deg, #0077be 0%, #33a1d8 100%);
     -webkit-background-clip: text;
@@ -123,19 +74,25 @@
     background-clip: text;
   }
 
+  /* Sunset Gradient Text */
   .text-gradient-sunset {
     background: linear-gradient(135deg, #ff4e50 0%, #ff7b7d 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+}
 
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+@layer utilities {
+  .text-muted-foreground {
+    color: #9ca3af;
   }
 
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  .bg-background {
+    background-color: #121212;
+  }
+
+  .bg-surface {
+    background-color: #1a1a1a;
   }
 }
