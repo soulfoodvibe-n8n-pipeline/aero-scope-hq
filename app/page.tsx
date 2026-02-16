@@ -1,7 +1,21 @@
+import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+
 export default function HomePage() {
     return (
         <main className="min-h-screen p-8 bg-background">
             <div className="max-w-7xl mx-auto">
+                {/* Auth Section */}
+                <div className="flex justify-end mb-8">
+                    <SignedOut>
+                        <SignInButton mode="modal">
+                            <button className="neo-button">Sign In</button>
+                        </SignInButton>
+                    </SignedOut>
+                    <SignedIn>
+                        <UserButton afterSignOutUrl="/" />
+                    </SignedIn>
+                </div>
+
                 {/* Hero Section */}
                 <div className="neo-card mb-12 text-center">
                     <h1 className="text-7xl font-bold mb-6 text-gradient-ocean">
@@ -50,7 +64,7 @@ export default function HomePage() {
                 <div className="text-center">
                     <div className="inline-block glass-card">
                         <p className="text-sm text-muted-foreground font-medium">
-                            🚀 Project Initialized • Agent Orchestration Active
+                            🚀 Clerk Auth Active • Google Solar API Ready • Supabase Connected
                         </p>
                     </div>
                 </div>
