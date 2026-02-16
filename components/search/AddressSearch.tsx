@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@clerk/nextjs';
 import { createClerkSupabaseClient } from '@/lib/supabaseClient';
 import { getBuildingInsights } from '@/lib/api/google-solar';
-import Script from 'next/script';
 
 interface AddressSearchProps {
     onSearchComplete?: (projectId: string) => void;
@@ -20,10 +19,9 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
-    const [googleMapsLoaded, setGoogleMapsLoaded] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Fetch address predictions using Fetch API instead of deprecated AutocompleteService
+    // Fetch address predictions using our API route
     const handleAddressChange = async (value: string) => {
         setAddress(value);
         setError(null);
@@ -36,16 +34,8 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
         }
 
         try {
-            // Use Places API (New) via fetch instead of deprecated AutocompleteService
-            const response = await fetch(
-                `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(
-                    value
-                )}&types=address&components=country:us&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`,
-                {
-                    method: 'GET',
-                }
-            );
-
+            // Use our Next.js API route to avoid CORS issues
+            const response = await fetch(`/api/autocomplete?input=${encodeURIComponent(value)}`);
             const data = await response.json();
 
             if (data.status === 'OK' && data.predictions) {
@@ -182,6 +172,7 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
                             value={address}
                             onChange={(e) => handleAddressChange(e.target.value)}
                             onFocus={() => predictions.length > 0 && setShowPredictions(true)}
+                            onBlur={() => setTimeout(() => setShowPredictions(false), 200)}
                             placeholder="Start typing an address..."
                             className="neo-input w-full text-lg"
                             disabled={loading}
