@@ -11,32 +11,23 @@ interface AddressSearchProps {
     onSearchComplete?: (projectId: string) => void;
 }
 
-interface PlacePrediction {
-    description: string;
-    place_id: string;
-    structured_formatting: {
-        main_text: string;
-        secondary_text: string;
-    };
-}
-
 export default function AddressSearch({ onSearchComplete }: AddressSearchProps) {
     const { session } = useSession();
     const router = useRouter();
     const [address, setAddress] = useState('');
-    const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
+    const [predictions, setPredictions] = useState<any[]>([]);
     const [showPredictions, setShowPredictions] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
     const [googleMapsLoaded, setGoogleMapsLoaded] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
-    const autocompleteService = useRef<google.maps.places.AutocompleteService | null>(null);
 
-    // Fetch address predictions as user types
-    const handleAddressChange = (value: string) => {
+    // Fetch address predictions using Fetch API instead of deprecated AutocompleteService
+    const handleAddressChange = async (value: string) => {
         setAddress(value);
         setError(null);
+        setSelectedPlaceId(null);
 
         if (value.length < 3) {
             setPredictions([]);
@@ -44,35 +35,37 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
             return;
         }
 
-        if (!googleMapsLoaded || !window.google) {
-            console.log('Google Maps not loaded yet');
-            return;
-        }
-
-        if (!autocompleteService.current) {
-            autocompleteService.current = new google.maps.places.AutocompleteService();
-        }
-
-        autocompleteService.current.getPlacePredictions(
-            {
-                input: value,
-                componentRestrictions: { country: 'us' },
-                types: ['address'],
-            },
-            (predictions, status) => {
-                if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-                    setPredictions(predictions);
-                    setShowPredictions(true);
-                } else {
-                    setPredictions([]);
-                    setShowPredictions(false);
+        try {
+            // Use Places API (New) via fetch instead of deprecated AutocompleteService
+            const response = await fetch(
+                `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(
+                    value
+                )}&types=address&components=country:us&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`,
+                {
+                    method: 'GET',
                 }
+            );
+
+            const data = await response.json();
+
+            if (data.status === 'OK' && data.predictions) {
+                setPredictions(data.predictions);
+                setShowPredictions(true);
+            } else if (data.status === 'ZERO_RESULTS') {
+                setPredictions([]);
+                setShowPredictions(false);
+            } else {
+                console.error('Places API error:', data);
+                setPredictions([]);
+                setShowPredictions(false);
             }
-        );
+        } catch (err) {
+            console.error('Autocomplete error:', err);
+        }
     };
 
     // Handle prediction selection
-    const handlePredictionClick = (prediction: PlacePrediction) => {
+    const handlePredictionClick = (prediction: any) => {
         setAddress(prediction.description);
         setSelectedPlaceId(prediction.place_id);
         setPredictions([]);
@@ -172,119 +165,99 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
     };
 
     return (
-        <>
-            {/* Load Google Maps API */}
-            <Script
-                src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
-                onLoad={() => {
-                    setGoogleMapsLoaded(true);
-                    console.log('Google Maps loaded successfully');
-                }}
-                onError={() => {
-                    setError('Failed to load Google Maps. Please check your API key.');
-                }}
-            />
+        <form onSubmit={handleSearch} className="w-full">
+            <div className="neo-card">
+                <h3 className="text-2xl font-bold mb-4 text-foreground">
+                    Scan a Property
+                </h3>
+                <p className="text-muted-foreground mb-6">
+                    Enter any address to analyze solar potential and roof measurements
+                </p>
 
-            <form onSubmit={handleSearch} className="w-full">
-                <div className="neo-card">
-                    <h3 className="text-2xl font-bold mb-4 text-foreground">
-                        Scan a Property
-                    </h3>
-                    <p className="text-muted-foreground mb-6">
-                        Enter any address to analyze solar potential and roof measurements
-                    </p>
+                <div className="space-y-4 relative">
+                    <div className="relative">
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={address}
+                            onChange={(e) => handleAddressChange(e.target.value)}
+                            onFocus={() => predictions.length > 0 && setShowPredictions(true)}
+                            placeholder="Start typing an address..."
+                            className="neo-input w-full text-lg"
+                            disabled={loading}
+                            autoComplete="off"
+                        />
 
-                    <div className="space-y-4 relative">
-                        <div className="relative">
-                            <input
-                                ref={inputRef}
-                                type="text"
-                                value={address}
-                                onChange={(e) => handleAddressChange(e.target.value)}
-                                onFocus={() => predictions.length > 0 && setShowPredictions(true)}
-                                placeholder="Start typing an address..."
-                                className="neo-input w-full text-lg"
-                                disabled={loading}
-                                autoComplete="off"
-                            />
-
-                            {/* Autocomplete Dropdown */}
-                            {showPredictions && predictions.length > 0 && (
-                                <div className="absolute z-50 w-full mt-2 neo-card max-h-64 overflow-y-auto">
-                                    {predictions.map((prediction) => (
-                                        <div
-                                            key={prediction.place_id}
-                                            onClick={() => handlePredictionClick(prediction)}
-                                            className="p-3 hover:bg-surface-elevated cursor-pointer transition-colors border-b border-border last:border-b-0"
-                                        >
-                                            <div className="font-semibold text-foreground">
-                                                {prediction.structured_formatting.main_text}
-                                            </div>
+                        {/* Autocomplete Dropdown */}
+                        {showPredictions && predictions.length > 0 && (
+                            <div className="absolute z-50 w-full mt-2 neo-card max-h-64 overflow-y-auto">
+                                {predictions.map((prediction) => (
+                                    <div
+                                        key={prediction.place_id}
+                                        onClick={() => handlePredictionClick(prediction)}
+                                        className="p-3 hover:bg-surface-elevated cursor-pointer transition-colors border-b border-border last:border-b-0"
+                                    >
+                                        <div className="font-semibold text-foreground">
+                                            {prediction.structured_formatting?.main_text || prediction.description}
+                                        </div>
+                                        {prediction.structured_formatting?.secondary_text && (
                                             <div className="text-sm text-muted-foreground">
                                                 {prediction.structured_formatting.secondary_text}
                                             </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {error && (
-                            <div className="glass-card border-l-4 border-sunset">
-                                <p className="text-sm text-sunset">{error}</p>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
-                        )}
-
-                        {!googleMapsLoaded && (
-                            <div className="glass-card border-l-4 border-ocean">
-                                <p className="text-sm text-muted-foreground">
-                                    Loading address autocomplete...
-                                </p>
-                            </div>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={loading || !session}
-                            className="neo-button w-full text-lg py-4"
-                        >
-                            {loading ? (
-                                <span className="flex items-center justify-center">
-                                    <svg
-                                        className="animate-spin -ml-1 mr-3 h-5 w-5 text-foreground"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        ></circle>
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                        ></path>
-                                    </svg>
-                                    Analyzing...
-                                </span>
-                            ) : (
-                                '🛰️ Start Scan'
-                            )}
-                        </button>
-
-                        {!session && (
-                            <p className="text-sm text-muted-foreground text-center">
-                                Please sign in to scan properties
-                            </p>
                         )}
                     </div>
+
+                    {error && (
+                        <div className="glass-card border-l-4 border-sunset">
+                            <p className="text-sm text-sunset">{error}</p>
+                        </div>
+                    )}
+
+                    <button
+                        type="submit"
+                        disabled={loading || !session}
+                        className="neo-button w-full text-lg py-4"
+                    >
+                        {loading ? (
+                            <span className="flex items-center justify-center">
+                                <svg
+                                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-foreground"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <circle
+                                        className="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        strokeWidth="4"
+                                    ></circle>
+                                    <path
+                                        className="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                    ></path>
+                                </svg>
+                                Analyzing...
+                            </span>
+                        ) : (
+                            '🛰️ Start Scan'
+                        )}
+                    </button>
+
+                    {!session && (
+                        <p className="text-sm text-muted-foreground text-center">
+                            Please sign in to scan properties
+                        </p>
+                    )}
                 </div>
-            </form>
-        </>
+            </div>
+        </form>
     );
 }
