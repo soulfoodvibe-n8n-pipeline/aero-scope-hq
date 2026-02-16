@@ -1,19 +1,28 @@
 import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+import Link from 'next/link';
+import AddressSearch from '@/components/search/AddressSearch';
 
 export default function HomePage() {
     return (
         <main className="min-h-screen p-8 bg-background">
             <div className="max-w-7xl mx-auto">
                 {/* Auth Section */}
-                <div className="flex justify-end mb-8">
-                    <SignedOut>
-                        <SignInButton mode="modal">
-                            <button className="neo-button">Sign In</button>
-                        </SignInButton>
-                    </SignedOut>
+                <div className="flex justify-between items-center mb-8">
                     <SignedIn>
-                        <UserButton afterSignOutUrl="/" />
+                        <Link href="/dashboard" className="neo-button">
+                            📊 Dashboard
+                        </Link>
                     </SignedIn>
+                    <div className="ml-auto">
+                        <SignedOut>
+                            <SignInButton mode="modal">
+                                <button className="neo-button">Sign In</button>
+                            </SignInButton>
+                        </SignedOut>
+                        <SignedIn>
+                            <UserButton afterSignOutUrl="/" />
+                        </SignedIn>
+                    </div>
                 </div>
 
                 {/* Hero Section */}
@@ -28,6 +37,11 @@ export default function HomePage() {
                         Instant, insurance-grade roof measurements with Florida code compliance built-in.
                         Powered by Google Solar API and 3D visualization.
                     </p>
+                </div>
+
+                {/* Address Search */}
+                <div className="max-w-2xl mx-auto mb-12">
+                    <AddressSearch />
                 </div>
 
                 {/* Feature Grid */}

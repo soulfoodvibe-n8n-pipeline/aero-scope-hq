@@ -81,6 +81,66 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+
+  /* Neo Button */
+  .neo-button {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 1rem;
+    box-shadow:
+      8px 8px 16px rgba(11, 11, 11, 0.8),
+      -8px -8px 16px rgba(29, 29, 29, 0.4);
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .neo-button:hover:not(:disabled) {
+    box-shadow:
+      12px 12px 24px rgba(11, 11, 11, 0.9),
+      -12px -12px 24px rgba(29, 29, 29, 0.5);
+    transform: translateY(-2px);
+  }
+
+  .neo-button:active:not(:disabled) {
+    box-shadow:
+      inset 8px 8px 16px rgba(11, 11, 11, 0.8),
+      inset -8px -8px 16px rgba(29, 29, 29, 0.4);
+    transform: translateY(0);
+  }
+
+  .neo-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Neo Input */
+  .neo-input {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid #333333;
+    box-shadow:
+      inset 4px 4px 8px rgba(11, 11, 11, 0.6),
+      inset -4px -4px 8px rgba(29, 29, 29, 0.3);
+    transition: all 0.3s ease;
+  }
+
+  .neo-input:focus {
+    outline: none;
+    border-color: #0077be;
+    box-shadow:
+      inset 4px 4px 8px rgba(11, 11, 11, 0.6),
+      inset -4px -4px 8px rgba(29, 29, 29, 0.3),
+      0 0 0 3px rgba(0, 119, 190, 0.1);
+  }
+
+  .neo-input::placeholder {
+    color: #6b7280;
+  }
 }
 
 @layer utilities {
