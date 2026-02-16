@@ -39,9 +39,9 @@ const config: Config = {
         ring: '#0077be',
       },
       boxShadow: {
-        'neomorph-out': '8px 8px 16px #0b0b0b, -8px -8px 16px #1d1d1d',
+        'neomorph-out': '8px 8px 16px rgba(11, 11, 11, 0.8), -8px -8px 16px rgba(29, 29, 29, 0.4)',
         'neomorph-in': 'inset 8px 8px 16px #0b0b0b, inset -8px -8px 16px #1d1d1d',
-        'neomorph-hover': '12px 12px 24px #0b0b0b, -12px -12px 24px #1d1d1d',
+        'neomorph-hover': '12px 12px 24px rgba(11, 11, 11, 0.9), -12px -12px 24px rgba(29, 29, 29, 0.5)',
       },
       borderRadius: {
         'neo-sm': '0.5rem',
@@ -85,3 +85,4 @@ const config: Config = {
 };
 
 export default config;
+
