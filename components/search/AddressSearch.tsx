@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@clerk/nextjs';
 import { createClerkSupabaseClient } from '@/lib/supabaseClient';
@@ -10,12 +10,85 @@ interface AddressSearchProps {
     onSearchComplete?: (projectId: string) => void;
 }
 
+interface PlacePrediction {
+    description: string;
+    place_id: string;
+    structured_formatting: {
+        main_text: string;
+        secondary_text: string;
+    };
+}
+
 export default function AddressSearch({ onSearchComplete }: AddressSearchProps) {
     const { session } = useSession();
     const router = useRouter();
     const [address, setAddress] = useState('');
+    const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
+    const [showPredictions, setShowPredictions] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const autocompleteService = useRef<google.maps.places.AutocompleteService | null>(null);
+
+    // Initialize Google Places Autocomplete Service
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.google) {
+            autocompleteService.current = new google.maps.places.AutocompleteService();
+        }
+    }, []);
+
+    // Load Google Maps API
+    useEffect(() => {
+        if (!window.google) {
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`;
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+    }, []);
+
+    // Fetch address predictions as user types
+    const handleAddressChange = (value: string) => {
+        setAddress(value);
+        setError(null);
+
+        if (value.length < 3) {
+            setPredictions([]);
+            setShowPredictions(false);
+            return;
+        }
+
+        if (!autocompleteService.current) {
+            autocompleteService.current = new google.maps.places.AutocompleteService();
+        }
+
+        autocompleteService.current.getPlacePredictions(
+            {
+                input: value,
+                componentRestrictions: { country: 'us' }, // Restrict to US addresses
+                types: ['address'], // Only show full addresses
+            },
+            (predictions, status) => {
+                if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
+                    setPredictions(predictions);
+                    setShowPredictions(true);
+                } else {
+                    setPredictions([]);
+                    setShowPredictions(false);
+                }
+            }
+        );
+    };
+
+    // Handle prediction selection
+    const handlePredictionClick = (prediction: PlacePrediction) => {
+        setAddress(prediction.description);
+        setSelectedPlaceId(prediction.place_id);
+        setPredictions([]);
+        setShowPredictions(false);
+    };
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -34,20 +107,26 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
         setError(null);
 
         try {
-            // Step 1: Geocode the address (simplified - using Google Maps Geocoding API)
-            const geocodeResponse = await fetch(
-                `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
+            // Step 1: Geocode the address using Place ID if available
+            let geocodeUrl;
+            if (selectedPlaceId) {
+                geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?place_id=${selectedPlaceId}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`;
+            } else {
+                geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
                     address
-                )}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
-            );
+                )}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`;
+            }
+
+            const geocodeResponse = await fetch(geocodeUrl);
             const geocodeData = await geocodeResponse.json();
 
             if (geocodeData.status !== 'OK' || !geocodeData.results[0]) {
-                throw new Error('Address not found. Please try a different address.');
+                throw new Error('Address not found. Please select a valid address from the suggestions.');
             }
 
             const location = geocodeData.results[0].geometry.location;
             const formattedAddress = geocodeData.results[0].formatted_address;
+            const placeId = geocodeData.results[0].place_id;
 
             // Step 2: Create project in Supabase FIRST
             const supabase = createClerkSupabaseClient(session);
@@ -114,15 +193,40 @@ export default function AddressSearch({ onSearchComplete }: AddressSearchProps) 
                     Enter any Florida address to analyze solar potential and roof measurements
                 </p>
 
-                <div className="space-y-4">
-                    <input
-                        type="text"
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="123 Main St, Haines City, FL 33844"
-                        className="neo-input w-full text-lg"
-                        disabled={loading}
-                    />
+                <div className="space-y-4 relative">
+                    <div className="relative">
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={address}
+                            onChange={(e) => handleAddressChange(e.target.value)}
+                            onFocus={() => predictions.length > 0 && setShowPredictions(true)}
+                            placeholder="Start typing an address..."
+                            className="neo-input w-full text-lg"
+                            disabled={loading}
+                            autoComplete="off"
+                        />
+
+                        {/* Autocomplete Dropdown */}
+                        {showPredictions && predictions.length > 0 && (
+                            <div className="absolute z-50 w-full mt-2 neo-card max-h-64 overflow-y-auto">
+                                {predictions.map((prediction) => (
+                                    <div
+                                        key={prediction.place_id}
+                                        onClick={() => handlePredictionClick(prediction)}
+                                        className="p-3 hover:bg-surface-elevated cursor-pointer transition-colors border-b border-border last:border-b-0"
+                                    >
+                                        <div className="font-semibold text-foreground">
+                                            {prediction.structured_formatting.main_text}
+                                        </div>
+                                        <div className="text-sm text-muted-foreground">
+                                            {prediction.structured_formatting.secondary_text}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     {error && (
                         <div className="glass-card border-l-4 border-sunset">
