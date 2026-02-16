@@ -3,13 +3,13 @@ import { createClient } from '@supabase/supabase-js';
 import Link from 'next/link';
 
 interface PropertyPageProps {
-    params: {
+    params: Promise<{
         id: string;
-    };
+    }>;
 }
 
 export default async function PropertyPage({ params }: PropertyPageProps) {
-    const { id } = params;
+    const { id } = await params;
 
     // Create Supabase client (server-side)
     const supabase = createClient(
