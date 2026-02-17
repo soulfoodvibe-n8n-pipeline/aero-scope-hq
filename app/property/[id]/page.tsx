@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 import Link from 'next/link';
+import RoofViewerWrapper from '@/components/viewer/RoofViewerWrapper';
 
 interface PropertyPageProps {
     params: Promise<{
@@ -8,10 +9,13 @@ interface PropertyPageProps {
     }>;
 }
 
-export default async function PropertyPage({ params }: PropertyPageProps) {
-    const { id } = await params;
+export default async function PropertyPage(props: PropertyPageProps) {
+    const params = await props.params;
+    const { id } = params;
 
-    // Create Supabase client (server-side)
+    console.log('[Property Page] Loading property:', id);
+
+    // Create Supabase client (server-side, no RLS)
     const supabase = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -24,7 +28,10 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         .eq('id', id)
         .single();
 
+    console.log('[Property Page] Query result:', { property, error });
+
     if (error || !property) {
+        console.error('[Property Page] Property not found or error:', error);
         notFound();
     }
 
@@ -85,22 +92,12 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     </div>
                 </div>
 
-                {/* 3D Viewer Placeholder */}
+                {/* 3D Roof Viewer */}
                 <div className="neo-card mb-8">
                     <h2 className="text-2xl font-bold mb-4 text-foreground">
                         3D Roof Visualization
                     </h2>
-                    <div className="aspect-video bg-surface rounded-2xl flex items-center justify-center border-2 border-dashed border-border">
-                        <div className="text-center">
-                            <div className="text-6xl mb-4">🏗️</div>
-                            <h3 className="text-xl font-bold text-foreground mb-2">
-                                3D Viewer Coming Soon
-                            </h3>
-                            <p className="text-muted-foreground">
-                                Interactive roof model with material switcher
-                            </p>
-                        </div>
-                    </div>
+                    <RoofViewerWrapper solarData={property.solar_data} />
                 </div>
 
                 {/* Solar Data Details */}
