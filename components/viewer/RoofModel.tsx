@@ -40,6 +40,13 @@ interface RoofModelProps {
     };
     materialType: RoofMaterialType;
     showHeatmap: boolean;
+    imageryData: {
+        rgbUrl?: string;
+        dsmUrl?: string;
+        maskUrl?: string;
+        imageryDate?: { year: number; month: number; day: number };
+        imageryQuality?: string;
+    } | null;
 }
 
 function RoofSegmentMesh({
@@ -73,7 +80,9 @@ function RoofSegmentMesh({
     );
 }
 
-export default function RoofModel({ solarData, materialType, showHeatmap }: RoofModelProps) {
+export default function RoofModel({ solarData, materialType, showHeatmap, imageryData }: RoofModelProps) {
+    console.log('[RoofModel] Imagery data:', imageryData);
+
     const segments = useMemo(() => {
         if (!solarData?.solarPotential?.roofSegmentStats) return [];
         return convertRoofSegments(

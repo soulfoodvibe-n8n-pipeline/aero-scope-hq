@@ -23,9 +23,16 @@ const RoofViewer = dynamic(() => import('./RoofViewer'), {
 
 interface RoofViewerWrapperProps {
     solarData: Record<string, unknown> | null;
+    imageryData: {
+        rgbUrl?: string;
+        dsmUrl?: string;
+        maskUrl?: string;
+        imageryDate?: { year: number; month: number; day: number };
+        imageryQuality?: string;
+    } | null;
 }
 
-export default function RoofViewerWrapper({ solarData }: RoofViewerWrapperProps) {
+export default function RoofViewerWrapper({ solarData, imageryData }: RoofViewerWrapperProps) {
     if (!solarData) {
         return (
             <div className="aspect-video bg-surface rounded-2xl flex items-center justify-center border-2 border-dashed border-border">
@@ -38,5 +45,5 @@ export default function RoofViewerWrapper({ solarData }: RoofViewerWrapperProps)
         );
     }
 
-    return <RoofViewer solarData={solarData} />;
+    return <RoofViewer solarData={solarData} imageryData={imageryData} />;
 }

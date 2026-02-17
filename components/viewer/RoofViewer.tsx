@@ -17,9 +17,16 @@ import { RoofMaterialType } from '@/lib/three/materials';
 
 interface RoofViewerProps {
     solarData: Record<string, unknown>;
+    imageryData: {
+        rgbUrl?: string;
+        dsmUrl?: string;
+        maskUrl?: string;
+        imageryDate?: { year: number; month: number; day: number };
+        imageryQuality?: string;
+    } | null;
 }
 
-export default function RoofViewer({ solarData }: RoofViewerProps) {
+export default function RoofViewer({ solarData, imageryData }: RoofViewerProps) {
     const [materialType, setMaterialType] = useState<RoofMaterialType>('asphalt');
     const [showHeatmap, setShowHeatmap] = useState(false);
     const [showPanels, setShowPanels] = useState(false);
@@ -71,13 +78,14 @@ export default function RoofViewer({ solarData }: RoofViewerProps) {
                 <ambientLight intensity={0.6} />
                 <directionalLight position={[10, 20, 10]} intensity={1.0} />
                 <directionalLight position={[-5, 10, -5]} intensity={0.3} />
-                <hemisphereLight args={['#87ceeb', '#556b2f', 0.4]} />
+                <directionalLight position={[0, 15, 0]} intensity={0.2} color="#87ceeb" />
 
                 {/* Roof Model */}
                 <RoofModel
                     solarData={data}
                     materialType={materialType}
                     showHeatmap={showHeatmap}
+                    imageryData={imageryData}
                 />
 
                 {/* Solar Panels */}

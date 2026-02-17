@@ -35,6 +35,27 @@ export default async function PropertyPage(props: PropertyPageProps) {
         notFound();
     }
 
+    // Fetch imagery data if we have coordinates
+    let imageryData = null;
+    if (property.latitude && property.longitude) {
+        try {
+            const imageryResponse = await fetch(
+                `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3002'}/api/solar-imagery?latitude=${property.latitude}&longitude=${property.longitude}&radiusMeters=50`,
+                { next: { revalidate: 86400 } } // Cache for 24 hours
+            );
+
+            if (imageryResponse.ok) {
+                imageryData = await imageryResponse.json();
+                console.log('[Property Page] Imagery data loaded:', imageryData);
+            } else {
+                console.warn('[Property Page] Failed to load imagery:', imageryResponse.status);
+            }
+        } catch (imageryError) {
+            console.error('[Property Page] Error fetching imagery:', imageryError);
+            // Continue without imagery - will fallback to colored planes
+        }
+    }
+
     return (
         <div className="min-h-screen p-8 bg-background">
             <div className="max-w-7xl mx-auto">
@@ -97,7 +118,10 @@ export default async function PropertyPage(props: PropertyPageProps) {
                     <h2 className="text-2xl font-bold mb-4 text-foreground">
                         3D Roof Visualization
                     </h2>
-                    <RoofViewerWrapper solarData={property.solar_data} />
+                    <RoofViewerWrapper
+                        solarData={property.solar_data}
+                        imageryData={imageryData}
+                    />
                 </div>
 
                 {/* Solar Data Details */}
