@@ -37,13 +37,31 @@ export default function RoofViewer({ solarData }: RoofViewerProps) {
     const [showHeatmap, setShowHeatmap] = useState(false);
     const [showPanels, setShowPanels] = useState(false);
 
-    if (!solarData?.solarPotential) {
+    console.log('[RoofViewer] Solar data:', solarData);
+    console.log('[RoofViewer] Has solarPotential?', !!solarData?.solarPotential);
+    console.log('[RoofViewer] Has roofSegmentStats?', !!(solarData as any)?.solarPotential?.roofSegmentStats);
+
+    if (!solarData || typeof solarData !== 'object') {
+        console.error('[RoofViewer] Invalid solar data:', solarData);
+        return (
+            <div className="aspect-video bg-surface rounded-2xl flex items-center justify-center border-2 border-dashed border-border">
+                <div className="text-center">
+                    <div className="text-6xl mb-4">⚠️</div>
+                    <h3 className="text-xl font-bold text-foreground mb-2">Invalid Data</h3>
+                    <p className="text-muted-foreground">Solar data format is invalid</p>
+                </div>
+            </div>
+        );
+    }
+
+    const data = solarData as any;
+    if (!data.solarPotential || !data.solarPotential.roofSegmentStats || data.solarPotential.roofSegmentStats.length === 0) {
         return (
             <div className="aspect-video bg-surface rounded-2xl flex items-center justify-center border-2 border-dashed border-border">
                 <div className="text-center">
                     <div className="text-6xl mb-4">📊</div>
-                    <h3 className="text-xl font-bold text-foreground mb-2">No Solar Data</h3>
-                    <p className="text-muted-foreground">Solar data not available for this property</p>
+                    <h3 className="text-xl font-bold text-foreground mb-2">No Roof Data</h3>
+                    <p className="text-muted-foreground">No roof segments found in solar data</p>
                 </div>
             </div>
         );
@@ -54,7 +72,17 @@ export default function RoofViewer({ solarData }: RoofViewerProps) {
             <Canvas
                 camera={{ position: [20, 20, 20], fov: 45 }}
                 shadows
-                gl={{ antialias: true }}
+                gl={{
+                    antialias: true,
+                    preserveDrawingBuffer: true,
+                    powerPreference: 'high-performance',
+                    alpha: false,
+                }}
+                onCreated={({ gl }) => {
+                    console.log('[RoofViewer] WebGL context created');
+                    gl.setClearColor('#87ceeb', 1);
+                }}
+                dpr={[1, 2]}
             >
                 {/* Lighting */}
                 <ambientLight intensity={0.4} />
